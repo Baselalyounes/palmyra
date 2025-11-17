@@ -1,0 +1,30 @@
+/* Global styles for Palmyra App */
+
+/* Smooth scrolling behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar for Webkit browsers (Chrome, Safari) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D10; /* aurora-bg */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4A6CF7; /* aurora-primary */
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8A3FFC; /* aurora-secondary */
+}
+
+/* Custom Scrollbar for Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4A6CF7 #0D0D10;
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Palmyra",
+  "description": "A web application simulating Palmyra, a futuristic, AI-powered social operating system inspired by the ancient city. It features a unique digital fingerprint generation, an AI assistant named Zenobia, and a content feed.",
+  "requestFramePermissions": []
+}
