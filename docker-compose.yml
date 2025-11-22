@@ -1,0 +1,183 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: palmera-postgres
+    environment:
+      POSTGRES_DB: palmera
+      POSTGRES_USER: palmera_user
+      POSTGRES_PASSWORD: palmera_secure_password_2024
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U palmera_user -d palmera']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - palmera-network
+
+  # Redis Cache & Event Bus
+  redis:
+    image: redis:8-alpine
+    container_name: palmera-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - palmera-network
+
+  # API Gateway
+  gateway:
+    build: ./services/gateway
+    container_name: palmera-gateway
+    ports:
+      - '4000:4000'
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - REDIS_URL=redis://redis:6379
+      - USER_SERVICE_URL=http://user-service:5001
+      - CONTENT_SERVICE_URL=http://content-service:5002
+      - AI_SERVICE_URL=http://ai-service:5003
+    depends_on:
+      redis:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      content-service:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:4000/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - palmera-network
+
+  # User Service
+  user-service:
+    build: ./services/user-service
+    container_name: palmera-user-service
+    environment:
+      - NODE_ENV=production
+      - PORT=5001
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=palmera
+      - DATABASE_USER=palmera_user
+      - DATABASE_PASSWORD=palmera_secure_password_2024
+      - JWT_SECRET=palmera_jwt_secret_key_change_in_production_2024
+      - JWT_EXPIRES_IN=7d
+    ports:
+      - '5001:5001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:5001/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - palmera-network
+
+  # Content Service
+  content-service:
+    build: ./services/content-service
+    container_name: palmera-content-service
+    environment:
+      - NODE_ENV=production
+      - PORT=5002
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - '5002:5002'
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:5002/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - palmera-network
+
+  # AI Service
+  ai-service:
+    build: ./services/ai-service
+    container_name: palmera-ai-service
+    environment:
+      - NODE_ENV=production
+      - PORT=5003
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - '5003:5003'
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:5003/health']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - palmera-network
+
+  # WebSocket Service
+  ws-service:
+    build: ./services/ws-service
+    container_name: palmera-ws-service
+    environment:
+      - NODE_ENV=production
+      - PORT=5004
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - '5004:5004'
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - palmera-network
+
+  # Web Frontend
+  web:
+    build: ./apps/web
+    container_name: palmera-web
+    ports:
+      - '3000:3000'
+    environment:
+      - VITE_API_URL=http://localhost:4000
+      - VITE_WS_URL=ws://localhost:5004
+    depends_on:
+      gateway:
+        condition: service_healthy
+      ws-service:
+        condition: service_started
+    networks:
+      - palmera-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  palmera-network:
+    driver: bridge
