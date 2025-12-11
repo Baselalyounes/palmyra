@@ -14,28 +14,55 @@ Welcome to Palmyra, a conceptual web application simulating a futuristic, AI-pow
 
 ### Prerequisites
 
-- A modern web browser.
-- A Gemini API Key.
+- **Node.js** (v16 or higher)
+- **npm** (v7 or higher)
+- A **Gemini API Key** (get one at https://ai.google.dev)
 
-### Installation & Running
+### Installation
 
-1.  **Clone the repository (or set up the files):**
-    Ensure all project files are in a single directory.
+1. **Clone the repository:**
+   ```sh
+   git clone <repository-url>
+   cd palmyra
+   ```
 
-2.  **Set up your API Key:**
-    The application requires a Gemini API key to function. As this is a frontend simulation, the key is expected to be available in the environment. For local development, you might need to configure this in your local server setup.
+2. **Install dependencies:**
+   ```sh
+   npm install
+   ```
 
-3.  **Run the application:**
-    Serve the project's root directory using a simple local web server. For example, using Python:
-    ```sh
-    python -m http.server
-    ```
-    Or using Node.js `serve`:
-    ```sh
-    npx serve .
-    ```
+3. **Set up environment variables:**
+   Create a `.env.local` file in the project root (or copy from `.env.example`):
+   ```sh
+   cp .env.example .env.local
+   ```
+   Then edit `.env.local` and add your Gemini API key:
+   ```
+   VITE_GEMINI_API_KEY=your_actual_api_key_here
+   ```
 
-4.  Open your browser and navigate to the local server's address (e.g., `http://localhost:8000`).
+### Running the Application
+
+#### Development Server
+Start the Vite development server:
+```sh
+npm run dev
+```
+The app will be available at `http://localhost:5173`
+
+#### Production Build
+Build the app for production:
+```sh
+npm run build
+```
+The optimized bundle will be in the `dist/` directory.
+
+#### Preview Production Build
+Preview the production build locally:
+```sh
+npm run preview
+```
+The preview will be available at `http://localhost:4173`
 
 ## 🛠️ Built With
 

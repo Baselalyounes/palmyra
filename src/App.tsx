@@ -6,6 +6,7 @@ import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { Settings } from 'luxon';
 import { LanguageContext, Language, TranslationKey } from './context/LanguageContext';
 import { translations } from './lib/translations';
+import './styles.css';
 
 const getInitialLanguage = (): Language => {
     const savedLang = localStorage.getItem('palmyra-lang') as Language;
